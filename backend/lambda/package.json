@@ -1,0 +1,18 @@
+{
+  "name": "cloud-notes-lambda",
+  "version": "1.0.0",
+  "description": "Cloud Notes AI — Lambda backend",
+  "main": "index.js",
+  "scripts": {
+    "build": "zip -r lambda-deployment.zip index.js node_modules package.json",
+    "install-prod": "npm install --omit=dev"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.540.0",
+    "@aws-sdk/lib-dynamodb": "^3.540.0",
+    "uuid": "^9.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

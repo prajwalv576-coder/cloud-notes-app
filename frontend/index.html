@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Notes AI</title>
+
+  <!-- Google Fonts: Distinctive pairing -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1/src/index.js"></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ─── TOAST CONTAINER ─── -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ─── SIDEBAR ─── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon"><i class="ph-bold ph-cloud"></i></div>
+        <span class="logo-text">Cloud<strong>Notes</strong></span>
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">
+        <i class="ph-bold ph-x"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-filter="all">
+        <i class="ph-bold ph-squares-four"></i> All Notes
+        <span class="nav-badge" id="badge-all">0</span>
+      </button>
+      <button class="nav-item" data-filter="pinned">
+        <i class="ph-bold ph-push-pin"></i> Pinned
+        <span class="nav-badge" id="badge-pinned">0</span>
+      </button>
+      <button class="nav-item" data-filter="recent">
+        <i class="ph-bold ph-clock-clockwise"></i> Recently Edited
+      </button>
+
+      <div class="nav-section-label">Categories</div>
+      <button class="nav-item" data-filter="cat-personal">
+        <i class="ph-bold ph-user"></i> Personal
+      </button>
+      <button class="nav-item" data-filter="cat-work">
+        <i class="ph-bold ph-briefcase"></i> Work
+      </button>
+      <button class="nav-item" data-filter="cat-study">
+        <i class="ph-bold ph-books"></i> Study
+      </button>
+      <button class="nav-item" data-filter="cat-ideas">
+        <i class="ph-bold ph-lightbulb"></i> Ideas
+      </button>
+      <button class="nav-item" data-filter="cat-other">
+        <i class="ph-bold ph-tag"></i> Other
+      </button>
+
+      <div class="nav-section-label">Priority</div>
+      <button class="nav-item" data-filter="priority-high">
+        <i class="ph-bold ph-warning-circle"></i> High Priority
+      </button>
+      <button class="nav-item" data-filter="priority-medium">
+        <i class="ph-bold ph-minus-circle"></i> Medium
+      </button>
+      <button class="nav-item" data-filter="priority-low">
+        <i class="ph-bold ph-check-circle"></i> Low
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="storage-info">
+        <span><i class="ph-bold ph-hard-drive"></i> Local Drafts</span>
+        <span id="draft-count">0 saved</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── OVERLAY ─── -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <main class="main">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Open sidebar">
+        <i class="ph-bold ph-list"></i>
+      </button>
+
+      <div class="search-wrap">
+        <i class="ph-bold ph-magnifying-glass search-icon"></i>
+        <input type="search" id="searchInput" class="search-input" placeholder="Search notes…" autocomplete="off" />
+        <kbd class="search-hint">⌘K</kbd>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+          <i class="ph-bold ph-sun" id="themeIcon"></i>
+        </button>
+        <button class="btn-primary" id="newNoteBtn">
+          <i class="ph-bold ph-plus"></i> New Note
+        </button>
+      </div>
+    </header>
+
+    <!-- Dashboard Stats -->
+    <section class="stats-row" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-icon purple"><i class="ph-bold ph-note"></i></div>
+        <div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total Notes</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber"><i class="ph-bold ph-push-pin"></i></div>
+        <div>
+          <div class="stat-value" id="statPinned">0</div>
+          <div class="stat-label">Pinned</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="ph-bold ph-warning"></i></div>
+        <div>
+          <div class="stat-value" id="statHighPriority">0</div>
+          <div class="stat-label">High Priority</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon teal"><i class="ph-bold ph-cloud-check"></i></div>
+        <div>
+          <div class="stat-value" id="statSynced">0</div>
+          <div class="stat-label">Cloud Synced</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section Title -->
+    <div class="section-header">
+      <h2 class="section-title" id="sectionTitle">All Notes</h2>
+      <div class="view-toggle">
+        <button class="view-btn active" id="viewGrid" aria-label="Grid view"><i class="ph-bold ph-squares-four"></i></button>
+        <button class="view-btn" id="viewList" aria-label="List view"><i class="ph-bold ph-list-bullets"></i></button>
+      </div>
+    </div>
+
+    <!-- Notes Grid -->
+    <div class="notes-grid" id="notesGrid">
+      <!-- Note cards rendered here by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state hidden" id="emptyState">
+      <div class="empty-icon"><i class="ph-bold ph-notepad"></i></div>
+      <h3>No notes here</h3>
+      <p>Create your first note to get started.</p>
+      <button class="btn-primary" id="emptyNewBtn">
+        <i class="ph-bold ph-plus"></i> Create Note
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state hidden" id="loadingState">
+      <div class="spinner"></div>
+      <p>Loading notes…</p>
+    </div>
+
+  </main>
+
+  <!-- ─── NOTE MODAL ─── -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal" id="noteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+      <div class="modal-header">
+        <h3 id="modalTitle">New Note</h3>
+        <button class="icon-btn" id="modalClose" aria-label="Close modal">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Title -->
+        <div class="field-group">
+          <label for="noteTitle">Title</label>
+          <input type="text" id="noteTitle" placeholder="Give your note a title…" maxlength="100" />
+        </div>
+
+        <!-- Meta row: Category + Priority -->
+        <div class="field-row">
+          <div class="field-group">
+            <label for="noteCategory">Category</label>
+            <select id="noteCategory">
+              <option value="personal">Personal</option>
+              <option value="work">Work</option>
+              <option value="study">Study</option>
+              <option value="ideas">Ideas</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="notePriority">Priority</label>
+            <select id="notePriority">
+              <option value="low">🟢 Low</option>
+              <option value="medium">🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Smart tag hint -->
+        <div class="smart-hint hidden" id="smartHint">
+          <i class="ph-bold ph-magic-wand"></i>
+          <span id="smartHintText">Smart priority detected!</span>
+        </div>
+
+        <!-- Content -->
+        <div class="field-group content-field">
+          <div class="content-label-row">
+            <label for="noteContent">Content</label>
+            <div class="content-tools">
+              <button class="tool-btn" id="voiceBtn" title="Voice to Note">
+                <i class="ph-bold ph-microphone"></i>
+                <span>Voice</span>
+              </button>
+            </div>
+          </div>
+          <textarea id="noteContent" placeholder="Write your note here…" rows="8" maxlength="5000"></textarea>
+          <div class="char-counter">
+            <span id="charCount">0</span> / 5000 characters
+          </div>
+        </div>
+
+        <!-- Voice recording indicator -->
+        <div class="voice-indicator hidden" id="voiceIndicator">
+          <div class="voice-pulse"></div>
+          <span>Listening… speak your note</span>
+          <button class="tool-btn danger" id="stopVoice">
+            <i class="ph-bold ph-stop-circle"></i> Stop
+          </button>
+        </div>
+
+        <!-- Draft notice -->
+        <div class="draft-notice hidden" id="draftNotice">
+          <i class="ph-bold ph-floppy-disk"></i>
+          Draft auto-saved locally
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-ghost" id="discardBtn">Discard</button>
+        <div class="footer-right">
+          <button class="btn-secondary" id="saveDraftBtn">
+            <i class="ph-bold ph-floppy-disk"></i> Save Draft
+          </button>
+          <button class="btn-primary" id="saveNoteBtn">
+            <i class="ph-bold ph-cloud-arrow-up"></i> Save to Cloud
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ─── DELETE CONFIRM MODAL ─── -->
+  <div class="modal-backdrop hidden" id="deleteBackdrop">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3>Delete Note?</h3>
+      </div>
+      <div class="modal-body">
+        <p class="delete-msg">This action cannot be undone. The note will be permanently deleted from the cloud.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" id="cancelDeleteBtn">Cancel</button>
+        <button class="btn-danger" id="confirmDeleteBtn">
+          <i class="ph-bold ph-trash"></i> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
